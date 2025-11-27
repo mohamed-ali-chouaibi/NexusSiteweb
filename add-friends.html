@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Friends - Nexus</title>
+    <link rel="stylesheet" href="CSS/add-friends.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+</head>
+
+<body>
+    <div class="gradient-bg"></div>
+
+    <div class="add-friends-container">
+        
+        <div class="header">
+            <button class="back-btn" onclick="navigateWithAnimation('dashboard.html')">← Back</button>
+            <h1 class="page-title">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" style="margin-right: 8px;">
+                    <path
+                        d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
+                </svg>
+                Add Friends
+            </h1>
+        </div>
+
+        
+        <div class="content-wrapper">
+            
+            <div class="search-connect-card">
+                <h2 class="card-title">Find & Connect</h2>
+                <div class="search-box">
+                    <input type="text" class="main-search" placeholder="Search by name, username, or email..."
+                        id="mainSearch">
+                    <button class="search-icon-btn">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                            <path
+                                d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
+                        </svg>
+                    </button>
+                </div>
+
+                
+                <div class="instant-results" id="searchResults">
+                    <div class="empty-state">
+                        <p>
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"
+                                style="margin-right: 8px; vertical-align: middle;">
+                                <path
+                                    d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
+                            </svg>
+                            Search for friends by name, username, or email
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            
+            <div class="connection-methods">
+                <div class="tabs">
+                    <button class="tab active" onclick="switchMethod('qr')">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="margin-right: 6px;">
+                            <path
+                                d="M3 11h8V3H3v8zm2-6h4v4H5V5zM3 21h8v-8H3v8zm2-6h4v4H5v-4zM13 3v8h8V3h-8zm6 6h-4V5h4v4zM19 13h2v2h-2zM13 13h2v2h-2zM15 15h2v2h-2zM13 17h2v2h-2zM15 19h2v2h-2zM17 17h2v2h-2zM17 13h2v2h-2zM19 15h2v2h-2z" />
+                        </svg>
+                        QR Code
+                    </button>
+                    <button class="tab" onclick="switchMethod('contacts')">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="margin-right: 6px;">
+                            <path
+                                d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z" />
+                        </svg>
+                        Contacts
+                    </button>
+                    <button class="tab" onclick="switchMethod('social')">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="margin-right: 6px;">
+                            <path
+                                d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
+                        </svg>
+                        Social Import
+                    </button>
+                </div>
+
+                
+                <div class="method-content active" id="qr-method">
+                    <h3 class="method-title">Your Personal QR Code</h3>
+                    <div class="qr-container">
+                        <div class="qr-code">
+                            <canvas id="qrCanvas" width="200" height="200"></canvas>
+                        </div>
+                        <p class="qr-description">Share this code to connect instantly</p>
+                        <div class="qr-actions">
+                            <button class="qr-btn" onclick="downloadQR()">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z" />
+                                </svg>
+                                Download
+                            </button>
+                            <button class="qr-btn" onclick="shareQR()">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                    <path
+                                        d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.50-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z" />
+                                </svg>
+                                Share
+                            </button>
+                            <button class="qr-btn" onclick="scanQR()">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                    <path
+                                        d="M9.5 6.5v3h-3v-3h3M11 5H5v6h6V5zm-1.5 9.5v3h-3v-3h3M11 13H5v6h6v-6zm6.5-6.5v3h-3v-3h3M19 5h-6v6h6V5zm-6.5 9.5v3h-3v-3h3M13 13h6v6h-6v-6zm-2-8V3H9v2H7V3H5v2H3v2h2v2H3v2h2v2H3v2h2v2H3v2h2v2h2v-2h2v2h2v-2h2v2h2v-2h2v-2h-2v-2h2v-2h-2V9h2V7h-2V5h-2v2h-2V5h-2v2H9V5H7v2H5v2h2v2H5v2h2v2H5v2h2v2h2v-2h2v2h2v-2h2v2h2v-2h2v-2h-2v-2h2v-2h-2V9h2V7h-2V5z" />
+                                </svg>
+                                Scan Code
+                            </button>
+                        </div>
+                    </div>
+
+                    
+                    <div class="qr-scanner-modal" id="qrScannerModal">
+                        <div class="scanner-content">
+                            <div class="scanner-header">
+                                <h3>Scan QR Code</h3>
+                                <button class="close-scanner" onclick="closeScannerModal()">×</button>
+                            </div>
+                            <div class="scanner-body">
+                                <video id="qrVideo" autoplay playsinline></video>
+                                <canvas id="qrScanCanvas" style="display: none;"></canvas>
+                                <div class="scanner-overlay">
+                                    <div class="scan-frame"></div>
+                                </div>
+                            </div>
+                            <div class="scanner-footer">
+                                <p>Position the QR code within the frame</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                
+                <div class="method-content" id="contacts-method">
+                    <h3 class="method-title">Find Friends from Contacts</h3>
+                    <div class="privacy-notice">
+                        <span class="privacy-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                                <path
+                                    d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z" />
+                            </svg>
+                        </span>
+                        <p>Your contacts are private and secure. We'll only show people already on Nexus.</p>
+                    </div>
+                    <button class="import-btn">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style="margin-right: 8px;">
+                            <path
+                                d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z" />
+                        </svg>
+                        Import Contacts
+                    </button>
+                    <div class="contacts-preview">
+                        <div class="contact-match">
+                            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='20' fill='%238B5CF6'/%3E%3Ctext x='20' y='26' font-size='16' fill='white' text-anchor='middle' font-family='Arial'%3EMK%3C/text%3E%3C/svg%3E"
+                                alt="Avatar" class="contact-avatar">
+                            <div class="contact-info">
+                                <div class="contact-name">Mike Kim</div>
+                                <div class="contact-phone">+1 (555) 123-4567</div>
+                            </div>
+                            <button class="add-contact-btn">Add</button>
+                        </div>
+                    </div>
+                </div>
+
+                
+                <div class="method-content" id="social-method">
+                    <h3 class="method-title">Connect via Social Media</h3>
+                    <div class="social-platforms">
+                        <button class="platform-btn facebook">
+                            <span class="platform-icon">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                                    <path
+                                        d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+                                </svg>
+                            </span>
+                            <span class="platform-name">Facebook</span>
+                            <span class="platform-arrow">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z" />
+                                </svg>
+                            </span>
+                        </button>
+                        <button class="platform-btn twitter">
+                            <span class="platform-icon">𝕏</span>
+                            <span class="platform-name">Twitter</span>
+                            <span class="platform-arrow">→</span>
+                        </button>
+                        <button class="platform-btn instagram">
+                            <span class="platform-icon">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                                    <path
+                                        d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6m9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3z" />
+                                </svg>
+                            </span>
+                            <span class="platform-name">Instagram</span>
+                            <span class="platform-arrow">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z" />
+                                </svg>
+                            </span>
+                        </button>
+                        <button class="platform-btn linkedin">
+                            <span class="platform-icon">in</span>
+                            <span class="platform-name">LinkedIn</span>
+                            <span class="platform-arrow">→</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            
+            <div class="social-proof-section">
+                <h2 class="section-title">Discover People Like You</h2>
+
+                <div class="proof-cards">
+                    <div class="proof-card">
+                        <div class="proof-icon">🏙️</div>
+                        <h4 class="proof-title">People from Your City</h4>
+                        <p class="proof-count">23 people nearby</p>
+                        <button class="explore-btn">Explore</button>
+                    </div>
+
+                    <div class="proof-card">
+                        <div class="proof-icon">🎓</div>
+                        <h4 class="proof-title">Alumni from Your School</h4>
+                        <p class="proof-count">47 alumni on Nexus</p>
+                        <button class="explore-btn">Explore</button>
+                    </div>
+
+                    <div class="proof-card">
+                        <div class="proof-icon">💡</div>
+                        <h4 class="proof-title">Similar Interest Groups</h4>
+                        <p class="proof-count">12 groups match your interests</p>
+                        <button class="explore-btn">Explore</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="JS/add-friends.js"></script>
+</body>
+
+</html>

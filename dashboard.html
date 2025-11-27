@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home - Nexus</title>
+    <link rel="stylesheet" href="CSS/dashboard.css">
+    <link rel="stylesheet" href="CSS/notifications.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="JS/supabase-client.js"></script>
+    <script src="JS/message-encryption.js"></script>
+    <script src="JS/notification-system.js"></script>
+    <script src="JS/global-call-listener.js"></script>
+    <script src="JS/translations.js"></script>
+</head>
+
+<body>
+    <div class="gradient-bg"></div>
+
+    <div class="dashboard">
+        
+        <div class="social-sidebar">
+            
+            <div class="user-spotlight">
+                <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Ccircle cx='40' cy='40' r='40' fill='%2310B981'/%3E%3Ctext x='40' y='52' font-size='32' fill='white' text-anchor='middle' font-family='Arial'%3EYou%3C/text%3E%3C/svg%3E"
+                    alt="Profile" class="spotlight-avatar">
+                <span class="online-status"></span>
+                <h3 class="spotlight-name" data-translate="dashboard.yourName">Your Name</h3>
+                <p class="spotlight-bio" data-translate="dashboard.defaultBio">Living life one message at a time
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        style="vertical-align: middle; color: #F59E0B;">
+                        <polygon
+                            points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26" />
+                    </svg>
+                </p>
+                <div class="quick-actions">
+                    <button class="quick-btn" onclick="navigateWithAnimation('profile.html')">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" class="btn-icon">
+                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                        </svg>
+                        <span data-translate="dashboard.edit">Edit</span>
+                    </button>
+                    <button class="quick-btn" onclick="navigateWithAnimation('settings.html')">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" class="btn-icon">
+                            <circle cx="12" cy="12" r="3" />
+                            <path
+                                d="M12 1v6m0 6v6m11-7h-6m-6 0H1m15.5-3.5L19 8.5m-14 7L7.5 13M19 15.5L16.5 13M7.5 11L5 8.5" />
+                        </svg>
+                        <span data-translate="dashboard.settings">Settings</span>
+                    </button>
+                </div>
+            </div>
+
+            
+            <div class="network-stats">
+                <div class="stat-item">
+                    <div class="stat-number" id="friendsCount">0</div>
+                    <div class="stat-label" data-translate="dashboard.connections">Connections</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="groupsCount">0</div>
+                    <div class="stat-label" data-translate="dashboard.groups">Groups</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="newRequestsCount">0</div>
+                    <div class="stat-label" data-translate="dashboard.new">New</div>
+                </div>
+            </div>
+
+            
+            <button class="friend-requests-btn" onclick="navigateWithAnimation('friend-requests.html')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    class="btn-icon">
+                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                    <polyline points="22,6 12,13 2,6" />
+                </svg>
+                <span data-translate="dashboard.friendRequests">Friend Requests</span>
+                <span class="notification-badge" id="requestsBadge" style="display: none;">0</span>
+            </button>
+
+            
+            <button class="create-group-btn" onclick="navigateWithAnimation('create-group.html')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    class="btn-icon">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                </svg>
+                <span data-translate="dashboard.createGroup">Create Group</span>
+            </button>
+
+            
+            <div class="connections-section" id="closeFriendsSection">
+                <div class="section-title">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        class="section-icon" style="color: #10B981;">
+                        <path
+                            d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                    </svg>
+                    <span data-translate="dashboard.closeFriends">Close Friends</span>
+                </div>
+                
+            </div>
+
+            <div class="connections-section" id="newConnectionsSection" style="display: none;">
+                <div class="section-title">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        class="section-icon" style="color: #F59E0B;">
+                        <polygon
+                            points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26" />
+                    </svg>
+                    <span data-translate="dashboard.newConnections">New Connections</span>
+                </div>
+                
+            </div>
+
+            <div class="connections-section" id="groupsSection" style="display: none;">
+                <div class="section-title">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        class="section-icon" style="color: #8B5CF6;">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                        <circle cx="9" cy="7" r="4" />
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                    </svg>
+                    <span data-translate="dashboard.groups">Groups</span>
+                </div>
+                
+            </div>
+        </div>
+
+        
+        <div class="discovery-hub">
+            
+            <div class="hero-section">
+                <h1 class="hero-title">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        class="title-icon" style="color: #10B981;">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                        <path d="M9 12l2 2 4-4" />
+                    </svg>
+                    <span data-translate="dashboard.growNetwork">Grow Your Network</span>
+                </h1>
+                <p class="hero-subtitle" data-translate="dashboard.connectPeople">Connect with people who share your
+                    interests</p>
+
+                
+                <div class="search-section">
+                    <input type="text" class="discovery-search" data-translate="dashboard.searchPlaceholder"
+                        placeholder="Search by username, phone, or email..." readonly style="cursor: pointer;">
+                    <button class="search-btn" onclick="navigateWithAnimation('add-friends.html')">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" class="btn-icon">
+                            <circle cx="11" cy="11" r="8" />
+                            <path d="m21 21-4.35-4.35" />
+                        </svg>
+                        </svg>
+                        <span data-translate="dashboard.search">Search</span>
+                    </button>
+                </div>
+
+                <div class="search-methods">
+                    <button class="method-btn" onclick="navigateWithAnimation('add-friends.html')">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" class="btn-icon">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                            <circle cx="12" cy="7" r="4" />
+                        </svg>
+                        <span data-translate="dashboard.username">Username</span>
+                    </button>
+                    <button class="method-btn" onclick="navigateWithAnimation('add-friends.html')">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" class="btn-icon">
+                            <path
+                                d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                        </svg>
+                        <span data-translate="dashboard.phone">Phone</span>
+                    </button>
+                    <button class="method-btn" onclick="navigateWithAnimation('add-friends.html')">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" class="btn-icon">
+                            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                            <polyline points="22,6 12,13 2,6" />
+                        </svg>
+                        <span data-translate="dashboard.email">Email</span>
+                    </button>
+                    <button class="method-btn" onclick="navigateWithAnimation('add-friends.html')">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" class="btn-icon">
+                            <circle cx="12" cy="12" r="10" />
+                            <line x1="2" y1="12" x2="22" y2="12" />
+                            <path
+                                d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                        </svg>
+                        <span data-translate="dashboard.socialMedia">Social Media</span>
+                    </button>
+                </div>
+            </div>
+
+            
+            <div class="stories-section">
+                <div class="stories-header">
+                    <h2 class="stories-title">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" class="title-icon">
+                            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                        </svg>
+                        <span data-translate="dashboard.stories">Stories</span>
+                    </h2>
+                </div>
+                <div class="stories-container" id="storiesContainer">
+                    
+                    <div class="story-card create-story" onclick="createStory()">
+                        <div class="story-image create-story-bg">
+                            <div class="create-story-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <line x1="12" y1="5" x2="12" y2="19" />
+                                    <line x1="5" y1="12" x2="19" y2="12" />
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="story-info">
+                            <span class="story-name" data-translate="dashboard.createStory">Create Story</span>
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+
+            
+            <div class="discovery-section">
+                <h2 class="discovery-title">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        class="title-icon">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                        <circle cx="9" cy="7" r="4" />
+                        <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                    </svg>
+                    <span data-translate="dashboard.peopleYouMayKnow">People You May Know</span>
+                </h2>
+                <div class="suggestion-grid" id="suggestionGrid">
+                    
+                    <div class="loading-message" data-translate="common.loading">Loading suggestions...</div>
+                </div>
+            </div>
+
+            
+            <div class="discovery-section">
+                <h2 class="discovery-title">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        class="title-icon">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                        <polyline points="14,2 14,8 20,8" />
+                        <line x1="16" y1="13" x2="8" y2="13" />
+                        <line x1="16" y1="17" x2="8" y2="17" />
+                        <polyline points="10,9 9,9 8,9" />
+                    </svg>
+                    <span data-translate="dashboard.activityWall">Activity Wall</span>
+                </h2>
+                <div class="activity-feed" id="activityFeed">
+                    
+                    <div class="loading-message" data-translate="common.loading">Loading activities...</div>
+                </div>
+            </div>
+
+            
+            <div class="achievement-section">
+                <h3 class="achievement-title">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        class="title-icon">
+                        <circle cx="12" cy="8" r="7" />
+                        <polyline points="8.21,13.89 7,23 12,20 17,23 15.79,13.88" />
+                    </svg>
+                    <span data-translate="dashboard.achievements">Your Achievements</span>
+                </h3>
+                <div class="badges">
+                    <div class="badge">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" class="btn-icon">
+                            <polygon
+                                points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26" />
+                        </svg>
+                        <span data-translate="dashboard.earlyAdopter">Early Adopter</span>
+                    </div>
+                    <div class="badge">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" class="btn-icon">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                        </svg>
+                        <span data-translate="dashboard.conversationalist">Conversationalist</span>
+                    </div>
+                    <div class="badge">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" class="btn-icon">
+                            <path d="M17 18a5 5 0 0 0-10 0" />
+                            <line x1="12" y1="2" x2="12" y2="9" />
+                            <line x1="4.22" y1="10.22" x2="5.64" y2="11.64" />
+                            <line x1="1" y1="18" x2="3" y2="18" />
+                            <line x1="21" y1="18" x2="23" y2="18" />
+                            <line x1="18.36" y1="11.64" x2="19.78" y2="10.22" />
+                            <line x1="23" y1="22" x2="1" y2="22" />
+                            <polyline points="8,6 12,2 16,6" />
+                        </svg>
+                        <span data-translate="dashboard.connector">Connector</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="JS/story-actions-shared.js"></script>
+    <script src="JS/stories.js"></script>
+    <script src="JS/dashboard.js"></script>
+
+
+</body>
+
+</html>

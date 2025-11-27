@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Group - Nexus</title>
+    <link rel="stylesheet" href="CSS/create-group.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="JS/supabase-client.js"></script>
+    <script src="JS/global-call-listener.js"></script>
+</head>
+
+<body>
+    <div class="gradient-bg"></div>
+
+    <div class="create-group-container">
+        
+        <div class="header">
+            <button class="back-btn" onclick="navigateWithAnimation('dashboard.html')">← Back</button>
+            <h1 class="page-title">
+                Create Group
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    style="display: inline-block; vertical-align: middle; margin-left: 8px;">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                </svg>
+            </h1>
+            <button class="create-btn" id="createGroupBtn" disabled>Create</button>
+        </div>
+
+        
+        <div class="group-info-section">
+            <h2 class="section-title">Group Information</h2>
+
+            
+            <div class="group-picture-section">
+                <div class="group-picture-wrapper">
+                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%2310B981'/%3E%3Cg transform='translate(50,50) scale(1.5)'%3E%3Cpath d='M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2' stroke='white' stroke-width='2' fill='none' transform='translate(-12,-12)'/%3E%3Ccircle cx='-3' cy='-5' r='4' stroke='white' stroke-width='2' fill='none'/%3E%3Cpath d='M23 21v-2a4 4 0 0 0-3-3.87' stroke='white' stroke-width='2' fill='none' transform='translate(-12,-12)'/%3E%3Cpath d='M16 3.13a4 4 0 0 1 0 7.75' stroke='white' stroke-width='2' fill='none' transform='translate(-12,-12)'/%3E%3C/g%3E%3C/svg%3E"
+                        alt="Group" class="group-picture" id="groupPicture">
+                    <label for="groupPictureInput" class="group-picture-overlay">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                            <circle cx="8.5" cy="8.5" r="1.5" />
+                            <path d="M21 15l-5-5L5 21" />
+                        </svg>
+                    </label>
+                    <input type="file" id="groupPictureInput" accept="image/*" style="display: none;">
+                </div>
+                <div class="group-picture-text">Add Group Photo</div>
+            </div>
+
+            
+            <div class="input-group">
+                <input type="text" class="input-field" id="groupNameInput" placeholder=" " required maxlength="50">
+                <label class="floating-label">Group Name</label>
+                <div class="char-count"><span id="nameCharCount">0</span>/50</div>
+            </div>
+
+            
+            <div class="input-group">
+                <textarea class="input-field textarea-field" id="groupDescriptionInput" placeholder=" " maxlength="200"
+                    rows="3"></textarea>
+                <label class="floating-label">Group Description (Optional)</label>
+                <div class="char-count"><span id="descCharCount">0</span>/200</div>
+            </div>
+
+            
+            <div class="privacy-section">
+                <h3 class="privacy-title">Privacy Settings</h3>
+                <div class="privacy-options">
+                    <label class="radio-option">
+                        <input type="radio" name="privacy" value="public" checked>
+                        <span class="radio-custom"></span>
+                        <div class="radio-content">
+                            <strong>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2"
+                                    style="display: inline-block; vertical-align: middle; margin-right: 6px;">
+                                    <circle cx="12" cy="12" r="10" />
+                                    <line x1="2" y1="12" x2="22" y2="12" />
+                                    <path
+                                        d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                                </svg>
+                                Public Group
+                            </strong>
+                            <small>Anyone can find and join this group</small>
+                        </div>
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="privacy" value="private">
+                        <span class="radio-custom"></span>
+                        <div class="radio-content">
+                            <strong>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2"
+                                    style="display: inline-block; vertical-align: middle; margin-right: 6px;">
+                                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                                    <circle cx="12" cy="7" r="4" />
+                                </svg>
+                                Private Group
+                            </strong>
+                            <small>Only invited members can join</small>
+                        </div>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        
+        <div class="add-members-section">
+            <h2 class="section-title">Add Members</h2>
+
+            
+            <div class="search-box">
+                <input type="text" class="search-input" id="memberSearchInput" placeholder="Search friends to add...">
+                <div class="search-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8" />
+                        <path d="m21 21-4.35-4.35" />
+                    </svg>
+                </div>
+            </div>
+
+            
+            <div class="selected-members" id="selectedMembers">
+                <div class="selected-members-title">Selected Members (<span id="selectedCount">0</span>)</div>
+                <div class="selected-members-list" id="selectedMembersList">
+                    
+                </div>
+            </div>
+
+            
+            <div class="friends-list" id="friendsList">
+                <div class="loading-message">Loading your friends...</div>
+            </div>
+        </div>
+
+        
+        <div class="group-rules-section">
+            <h2 class="section-title">Group Rules & Settings</h2>
+
+            <div class="rules-options">
+                <div class="rule-option">
+                    <div class="rule-info">
+                        <strong>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2"
+                                style="display: inline-block; vertical-align: middle; margin-right: 6px;">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                <polyline points="14,2 14,8 20,8" />
+                                <line x1="16" y1="13" x2="8" y2="13" />
+                                <line x1="16" y1="17" x2="8" y2="17" />
+                                <polyline points="10,9 9,9 8,9" />
+                            </svg>
+                            Only Admins Can Send Messages
+                        </strong>
+                        <small>Restrict messaging to group admins only</small>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="adminOnlyMessages">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="rule-option">
+                    <div class="rule-info">
+                        <strong>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2"
+                                style="display: inline-block; vertical-align: middle; margin-right: 6px;">
+                                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                                <circle cx="9" cy="7" r="4" />
+                                <line x1="19" y1="8" x2="19" y2="14" />
+                                <line x1="22" y1="11" x2="16" y2="11" />
+                            </svg>
+                            Allow Members to Add Others
+                        </strong>
+                        <small>Let group members invite new people</small>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="membersCanAdd" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="rule-option">
+                    <div class="rule-info">
+                        <strong>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2"
+                                style="display: inline-block; vertical-align: middle; margin-right: 6px;">
+                                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                            </svg>
+                            Send Join Notifications
+                        </strong>
+                        <small>Notify when someone joins or leaves</small>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="joinNotifications" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        
+        <div class="mobile-create-section">
+            <button class="mobile-create-btn" id="mobileCreateBtn" disabled>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    style="display: inline-block; vertical-align: middle; margin-right: 8px;">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                </svg>
+                Create Group
+            </button>
+        </div>
+    </div>
+
+    <script src="JS/create-group.js"></script>
+</body>
+
+</html>

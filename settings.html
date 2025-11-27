@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - Nexus</title>
+    <link rel="stylesheet" href="CSS/settings.css">
+    <link rel="stylesheet" href="CSS/notifications.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="JS/supabase-client.js"></script>
+    <script src="JS/message-encryption.js"></script>
+    <script src="JS/notification-system.js"></script>
+    <script src="JS/translations.js"></script>
+    <script>
+        // Define navigation function immediately
+        function navigateWithAnimation(url) {
+            document.body.classList.add('page-exit');
+            setTimeout(() => window.location.href = url, 400);
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.getElementById(tabName + '-content').classList.add('active');
+        }
+    </script>
+</head>
+
+<body></body>
+<div class="gradient-bg"></div>
+
+<div class="settings-container">
+    
+    <div class="header">
+        <button class="back-btn" onclick="navigateWithAnimation('dashboard.html')">
+            <span data-translate="settings.back">← Back</span>
+        </button>
+        <h1 class="page-title">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px;">
+                <circle cx="12" cy="12" r="3"/>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1 1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+            <span data-translate="settings.settings">Settings</span>
+        </h1>
+    </div>
+
+    
+    <div class="tabs">
+        <button class="tab active" onclick="switchTab('privacy')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 6px;">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                <circle cx="12" cy="16" r="1"/>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+            <span data-translate="settings.privacy">Privacy</span>
+        </button>
+        <button class="tab" onclick="switchTab('notifications')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 6px;">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+            <span data-translate="settings.notifications">Notifications</span>
+        </button>
+        <button class="tab" onclick="navigateWithAnimation('language-switcher.html')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 6px;">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="2" y1="12" x2="22" y2="12"/>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+            </svg>
+            <span data-translate="settings.language">Language</span>
+        </button>
+    </div>
+
+    
+    <div class="tab-content active" id="privacy-content">
+        <div class="settings-section">
+            <h3 class="section-title" data-translate="settings.whoCanAddMe">Who Can Add Me</h3>
+            <p class="section-description" data-translate="settings.whoCanAddMeDesc">Control who can send you friend requests</p>
+
+            <div class="option-group">
+                <label class="radio-option">
+                    <input type="radio" name="addMe" value="everyone" checked>
+                    <span class="radio-label">
+                        <strong data-translate="settings.everyone">Everyone</strong>
+                        <small data-translate="settings.everyoneDesc">Anyone can send you friend requests</small>
+                    </span>
+                </label>
+                <label class="radio-option">
+                    <input type="radio" name="addMe" value="friends">
+                    <span class="radio-label">
+                        <strong data-translate="settings.friendsOfFriends">Friends of Friends</strong>
+                        <small data-translate="settings.friendsOfFriendsDesc">Only people with mutual connections</small>
+                    </span>
+                </label>
+                <label class="radio-option">
+                    <input type="radio" name="addMe" value="nobody">
+                    <span class="radio-label">
+                        <strong data-translate="settings.nobody">Nobody</strong>
+                        <small data-translate="settings.nobodyDesc">Turn off friend requests completely</small>
+                    </span>
+                </label>
+            </div>
+        </div>
+
+        <div class="settings-section">
+            <h3 class="section-title" data-translate="settings.storyPrivacy">Story Privacy</h3>
+            <div class="toggle-option">
+                <div class="toggle-info">
+                    <strong data-translate="settings.shareStoriesWithAllFriends">Share Stories with All Friends</strong>
+                    <small data-translate="settings.shareStoriesDesc">Everyone can see your stories</small>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" checked>
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+        </div>
+
+        <div class="settings-section">
+            <h3 class="section-title" data-translate="settings.readReceipts">Read Receipts</h3>
+            <div class="toggle-option">
+                <div class="toggle-info">
+                    <strong data-translate="settings.sendReadReceipts">Send Read Receipts</strong>
+                    <small data-translate="settings.sendReadReceiptsDesc">Let others know when you've read their messages</small>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" checked>
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+        </div>
+
+        <div class="settings-section">
+            <h3 class="section-title" data-translate="settings.blockedUsers">Blocked Users</h3>
+            <p class="section-description" data-translate="settings.blockedUsersDesc">Manage blocked accounts</p>
+            <button class="secondary-btn" id="viewBlockedBtn" onclick="viewBlockedUsers()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 6px;">
+                    <path d="M9 11H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-4"/>
+                    <polyline points="9,11 12,14 15,11"/>
+                    <line x1="12" y1="14" x2="12" y2="3"/>
+                </svg>
+                <span data-translate="settings.viewBlockedList">View Blocked List</span> (<span id="blockedCount">0</span>)
+            </button>
+        </div>
+    </div>
+
+    
+    <div class="tab-content" id="language-content">
+        <div class="settings-section">
+            <h3 class="section-title" data-translate="settings.chooseYourLanguage">Choose Your Language</h3>
+            <p class="section-description" data-translate="settings.chooseLanguageDesc">Select your preferred language for the app</p>
+
+            <div class="language-options">
+                <button class="language-card" data-lang="en" onclick="selectLanguage('en')">
+                    <div class="language-flag">
+                        <svg width="32" height="24" viewBox="0 0 32 24" fill="none">
+                            <rect width="32" height="24" fill="#012169"/>
+                            <path d="M0 0l32 24M32 0L0 24" stroke="white" stroke-width="2.67"/>
+                            <path d="M13.33 0v24M0 8h32M0 16h32" stroke="white" stroke-width="1.6"/>
+                            <path d="M0 0l32 24M32 0L0 24" stroke="#C8102E" stroke-width="1.07"/>
+                            <path d="M14.67 0v24M0 10.67h32M0 13.33h32" stroke="#C8102E" stroke-width="0.8"/>
+                        </svg>
+                    </div>
+                    <div class="language-details">
+                        <div class="language-name">English</div>
+                        <div class="language-native">English</div>
+                    </div>
+                    <div class="language-check" id="check-en">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="20,6 9,17 4,12"/>
+                        </svg>
+                    </div>
+                </button>
+
+                <button class="language-card" data-lang="fr" onclick="selectLanguage('fr')">
+                    <div class="language-flag">
+                        <svg width="32" height="24" viewBox="0 0 32 24" fill="none">
+                            <rect width="32" height="24" fill="#ED2939"/>
+                            <rect width="21.33" height="24" fill="white"/>
+                            <rect width="10.67" height="24" fill="#002395"/>
+                        </svg>
+                    </div>
+                    <div class="language-details">
+                        <div class="language-name">French</div>
+                        <div class="language-native">Français</div>
+                    </div>
+                    <div class="language-check" id="check-fr">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="20,6 9,17 4,12"/>
+                        </svg>
+                    </div>
+                </button>
+
+                <button class="language-card" data-lang="ar" onclick="selectLanguage('ar')">
+                    <div class="language-flag">
+                        <svg width="32" height="24" viewBox="0 0 32 24" fill="none">
+                            <rect width="32" height="24" fill="#006C35"/>
+                            <rect width="32" height="16" fill="white"/>
+                            <rect width="32" height="8" fill="#006C35"/>
+                            <g transform="translate(8,12)">
+                                <circle cx="0" cy="0" r="3" fill="none" stroke="#006C35" stroke-width="0.5"/>
+                                <path d="M-2,0 L2,0 M0,-2 L0,2" stroke="#006C35" stroke-width="0.5"/>
+                            </g>
+                        </svg>
+                    </div>
+                    <div class="language-details">
+                        <div class="language-name">Arabic</div>
+                        <div class="language-native">العربية</div>
+                    </div>
+                    <div class="language-check" id="check-ar">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="20,6 9,17 4,12"/>
+                        </svg>
+                    </div>
+                </button>
+            </div>
+
+            <div class="language-info">
+                <p style="color: #64748B; font-size: 14px; margin: 20px 0 0 0; display: flex; align-items: center;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 6px;">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="M12 16v-4"/>
+                        <path d="M12 8h.01"/>
+                    </svg>
+                    <span data-translate="settings.appWillReload">The app will reload to apply the new language</span>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    
+    <div class="tab-content" id="notifications-content">
+        <div class="settings-section">
+            <h3 class="section-title" data-translate="settings.messageNotifications">Message Notifications</h3>
+            <div class="toggle-option">
+                <div class="toggle-info">
+                    <strong data-translate="settings.newMessages">New Messages</strong>
+                    <small data-translate="settings.newMessagesDesc">Get notified for new messages</small>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" checked>
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+            <div class="toggle-option">
+                <div class="toggle-info">
+                    <strong data-translate="settings.groupMessages">Group Messages</strong>
+                    <small data-translate="settings.groupMessagesDesc">Notifications from group chats</small>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" checked>
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+        </div>
+
+        <div class="settings-section">
+            <h3 class="section-title" data-translate="settings.socialNotifications">Social Notifications</h3>
+            <div class="toggle-option">
+                <div class="toggle-info">
+                    <strong data-translate="settings.friendRequests">Friend Requests</strong>
+                    <small data-translate="settings.friendRequestsDesc">New friend request alerts</small>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" checked>
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+            <div class="toggle-option">
+                <div class="toggle-info">
+                    <strong data-translate="settings.birthdays">Birthdays</strong>
+                    <small data-translate="settings.birthdaysDesc">Remind me of friends' birthdays</small>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" checked>
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+        </div>
+
+        <div class="settings-section">
+            <h3 class="section-title" data-translate="settings.doNotDisturb">Do Not Disturb</h3>
+            <div class="toggle-option">
+                <div class="toggle-info">
+                    <strong data-translate="settings.enableDoNotDisturb">Enable Do Not Disturb</strong>
+                    <small data-translate="settings.enableDoNotDisturbDesc">Mute all notifications</small>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="dndToggle">
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+            <div class="time-picker" id="dndSchedule" style="display: none;">
+                <label><span data-translate="settings.from">From:</span> <input type="time" value="22:00"></label>
+                <label><span data-translate="settings.to">To:</span> <input type="time" value="08:00"></label>
+            </div>
+        </div>
+
+        <div class="settings-section">
+            <h3 class="section-title" data-translate="settings.soundVibration">Sound & Vibration</h3>
+            <div class="toggle-option">
+                <div class="toggle-info">
+                    <strong data-translate="settings.notificationSound">Notification Sound</strong>
+                    <small data-translate="settings.notificationSoundDesc">Play sound for notifications</small>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" checked>
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+            <div class="toggle-option">
+                <div class="toggle-info">
+                    <strong data-translate="settings.vibration">Vibration</strong>
+                    <small data-translate="settings.vibrationDesc">Vibrate on notifications</small>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" checked>
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="JS/settings.js"></script>
+</body>
+
+</html>

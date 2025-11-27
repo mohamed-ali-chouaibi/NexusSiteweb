@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - Nexus</title>
+    <link rel="stylesheet" href="CSS/profile.css">
+    <link rel="stylesheet" href="CSS/notifications.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="JS/supabase-client.js"></script>
+    <script src="JS/message-encryption.js"></script>
+    <script src="JS/notification-system.js"></script>
+    <script src="JS/global-call-listener.js"></script>
+    <script src="JS/translations.js"></script>
+</head>
+<body>
+    <div class="gradient-bg"></div>
+
+    <div class="profile-container">
+        
+        <div class="header">
+            <button class="back-btn" onclick="navigateWithAnimation('dashboard.html')">
+                <span data-translate="profile.back">← Back</span>
+            </button>
+            <h1 class="page-title" data-translate="profile.myProfile">My Profile</h1>
+            <button class="settings-btn" onclick="navigateWithAnimation('settings.html')">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1 1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                </svg>
+            </button>
+        </div>
+
+        
+        <div class="cover-photo" id="coverPhoto">
+            <div class="cover-gradient"></div>
+            <input type="file" id="coverInput" accept="image/*" style="display: none;">
+            <button class="edit-cover-btn" onclick="document.getElementById('coverInput').click()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px;">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                    <circle cx="12" cy="13" r="4"/>
+                </svg>
+                <span data-translate="profile.changeCover">Change Cover</span>
+            </button>
+        </div>
+
+        
+        <div class="profile-content">
+            
+            <div class="profile-picture-section">
+                <div class="profile-picture-wrapper">
+                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Ccircle cx='60' cy='60' r='60' fill='%23E2E8F0'/%3E%3Cpath d='M60 60c9.941 0 18-8.059 18-18s-8.059-18-18-18-18 8.059-18 18 8.059 18 18 18zm0 9c-12.011 0-36 6.005-36 18v9h72v-9c0-11.995-23.989-18-36-18z' fill='%2394A3B8'/%3E%3C/svg%3E" alt="Profile" class="profile-picture" id="profilePic">
+                    <label for="profileInput" class="profile-picture-overlay">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                            <circle cx="8.5" cy="8.5" r="1.5" />
+                            <path d="M21 15l-5-5L5 21" />
+                        </svg>
+                    </label>
+                    <input type="file" id="profileInput" accept="image/*" style="display: none;">
+                </div>
+                <div class="profile-picture-text" data-translate="profile.changeProfilePicture">Change Profile Picture</div>
+            </div>
+
+            
+            <div class="input-group">
+                <input type="text" class="input-field" id="nameInput" placeholder=" " value="" required>
+                <label class="floating-label" data-translate="profile.fullName">Full Name</label>
+            </div>
+
+            
+            <div class="input-group">
+                <input type="text" class="input-field" id="usernameInput" placeholder=" " value="" required>
+                <label class="floating-label" data-translate="profile.username">Username</label>
+            </div>
+
+            
+            <div class="bio-section">
+                <label class="section-label" data-translate="profile.bio">Bio</label>
+                <textarea class="bio-input" id="bioInput" maxlength="150" data-translate="profile.bioPlaceholder" placeholder="Tell us about yourself..."></textarea>
+                <div class="char-count"><span id="charCount">0</span>/150</div>
+            </div>
+
+            
+            <div class="social-stats">
+                <div class="stat-box">
+                    <div class="stat-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                            <circle cx="9" cy="7" r="4"/>
+                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                        </svg>
+                    </div>
+                    <div class="stat-value" id="friendsCount">0</div>
+                    <div class="stat-label" data-translate="profile.friends">Friends</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                        </svg>
+                    </div>
+                    <div class="stat-value" id="messagesCount">0</div>
+                    <div class="stat-label" data-translate="profile.messages">Messages</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                        </svg>
+                    </div>
+                    <div class="stat-value" id="callsCount">0</div>
+                    <div class="stat-label" data-translate="profile.calls">Calls</div>
+                </div>
+            </div>
+
+            
+            <div class="theme-section">
+                <label class="section-label" data-translate="profile.theme">Theme</label>
+                <div class="theme-options">
+                    <div class="theme-card active" onclick="selectTheme('emerald')">
+                        <div class="theme-preview emerald"></div>
+                        <span class="theme-name" data-translate="profile.themeEmerald">Emerald</span>
+                    </div>
+                    <div class="theme-card" onclick="selectTheme('blue')">
+                        <div class="theme-preview blue"></div>
+                        <span class="theme-name" data-translate="profile.themeOcean">Ocean</span>
+                    </div>
+                    <div class="theme-card" onclick="selectTheme('purple')">
+                        <div class="theme-preview purple"></div>
+                        <span class="theme-name" data-translate="profile.themePurple">Purple</span>
+                    </div>
+                    <div class="theme-card" onclick="selectTheme('pink')">
+                        <div class="theme-preview pink"></div>
+                        <span class="theme-name" data-translate="profile.themeRose">Rose</span>
+                    </div>
+                </div>
+            </div>
+
+            <button class="save-btn" id="saveBtn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px;">
+                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                    <polyline points="17,21 17,13 7,13 7,21"/>
+                    <polyline points="7,3 7,8 15,8"/>
+                </svg>
+                <span data-translate="profile.saveChanges">Save Changes</span>
+            </button>
+        </div>
+    </div>
+
+    <script src="JS/profile-supabase.js"></script>
+    <script src="JS/profile.js"></script>
+</body>
+</html>

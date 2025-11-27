@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat - Nexus</title>
+    <link rel="stylesheet" href="CSS/chat.css">
+    <link rel="stylesheet" href="CSS/dashboard.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="JS/supabase-client.js"></script>
+    <script src="JS/message-encryption.js"></script>
+    <script src="JS/voice-message.js"></script>
+    <script src="JS/story-actions-shared.js"></script>
+    <script src="JS/voice-call.js"></script>
+    <script src="JS/global-call-listener.js"></script>
+    <script src="JS/load-call-history.js"></script>
+    <script src="JS/translations.js"></script>
+</head>
+
+<body>
+    <div class="gradient-bg"></div>
+
+    <div class="chat-container">
+        
+        <div class="chat-header">
+            <button class="back-btn" onclick="navigateWithAnimation('dashboard.html')">←</button>
+            
+            <div class="header-user-info">
+                <div class="story-circle" id="headerStoryCircle" onclick="viewHeaderStory()">
+                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='45' height='45' viewBox='0 0 45 45'%3E%3Ccircle cx='22.5' cy='22.5' r='22.5' fill='%233B82F6'/%3E%3Ctext x='22.5' y='29' font-size='18' fill='white' text-anchor='middle' font-family='Arial'%3EJD%3C/text%3E%3C/svg%3E" alt="Avatar" class="header-avatar" id="headerAvatar">
+                    <span class="status-badge"></span>
+                </div>
+                <div class="header-details">
+                    <h3 class="header-name" id="headerName">John Doe</h3>
+                    <p class="header-status" id="headerStatus" data-translate="chat.activeNow">Active now</p>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <button class="action-icon-btn" id="voiceCallBtn" title="Voice Call">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                    </svg>
+                </button>
+                <button class="action-icon-btn" id="videoCallBtn" title="Video Call">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="23 7 16 12 23 17 23 7"/>
+                        <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+                    </svg>
+                </button>
+                <button class="action-icon-btn" id="selectBtn" title="Select Messages" onclick="toggleSelectionMode()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="9,11 12,14 22,4"/>
+                        <path d="M21,12v7a2,2 0,0,1-2,2H5a2,2 0,0,1-2-2V5a2,2 0,0,1,2-2h11"/>
+                    </svg>
+                </button>
+                <div class="more-options-wrapper">
+                    <button class="action-icon-btn" id="moreOptionsBtn" title="More Options">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="1"/>
+                            <circle cx="12" cy="5" r="1"/>
+                            <circle cx="12" cy="19" r="1"/>
+                        </svg>
+                    </button>
+                    <div class="more-options-menu" id="moreOptionsMenu">
+                        <button class="menu-item" onclick="viewProfile()">
+                            <span class="menu-icon">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                                    <circle cx="12" cy="7" r="4"/>
+                                </svg>
+                            </span>
+                            <span class="menu-label" data-translate="chat.viewProfile">View Profile</span>
+                        </button>
+                        <button class="menu-item" onclick="searchInChat()">
+                            <span class="menu-icon">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="11" cy="11" r="8"/>
+                                    <path d="m21 21-4.35-4.35"/>
+                                </svg>
+                            </span>
+                            <span class="menu-label" data-translate="chat.search">Search</span>
+                        </button>
+                        <button class="menu-item" onclick="muteNotifications()">
+                            <span class="menu-icon">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M6.3 20.3a1 1 0 0 1-1.4-1.4l14.1-14.1a1 1 0 0 1 1.4 1.4l-14.1 14.1z"/>
+                                    <path d="M19.07 4.93a10 10 0 0 0-15.2 1.85"/>
+                                    <path d="M20.94 15.06A10 10 0 0 0 9.07 4.93"/>
+                                    <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                                </svg>
+                            </span>
+                            <span class="menu-label" data-translate="chat.muteNotifications">Mute Notifications</span>
+                        </button>
+                        <button class="menu-item" onclick="clearChat()">
+                            <span class="menu-icon">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="3,6 5,6 21,6"/>
+                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                                    <line x1="10" y1="11" x2="10" y2="17"/>
+                                    <line x1="14" y1="11" x2="14" y2="17"/>
+                                </svg>
+                            </span>
+                            <span class="menu-label" data-translate="chat.clearChat">Clear Chat</span>
+                        </button>
+                        <button class="menu-item danger" onclick="blockUser()">
+                            <span class="menu-icon">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
+                                </svg>
+                            </span>
+                            <span class="menu-label" data-translate="chat.blockUser">Block User</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        
+        <div class="selection-toolbar" id="selectionToolbar" style="display: none;">
+            <div class="selection-info">
+                <button class="select-all-btn" onclick="toggleSelectAll()" id="selectAllBtn" title="Select All">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                        <path d="M9 12l2 2 4-4"/>
+                    </svg>
+                </button>
+                <span id="selectedCount">0</span> <span data-translate="chat.selected">selected</span>
+            </div>
+            <div class="selection-actions">
+                <button class="selection-action-btn" onclick="copySelectedMessages()" title="Copy">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                    </svg>
+                </button>
+                <button class="selection-action-btn" onclick="forwardSelectedMessages()" title="Forward">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M15 17l5-5-5-5"/>
+                        <path d="M4 18v-2a4 4 0 0 1 4-4h12"/>
+                    </svg>
+                </button>
+                <button class="selection-action-btn" onclick="starSelectedMessages()" title="Star">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/>
+                    </svg>
+                </button>
+                <button class="selection-action-btn" onclick="shareSelectedMessages()" title="Share">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
+                        <polyline points="16,6 12,2 8,6"/>
+                        <line x1="12" y1="2" x2="12" y2="15"/>
+                    </svg>
+                </button>
+                <button class="selection-action-btn" onclick="showSelectedMessagesInfo()" title="Info">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <line x1="12" y1="16" x2="12" y2="12"/>
+                        <line x1="12" y1="8" x2="12.01" y2="8"/>
+                    </svg>
+                </button>
+                <button class="selection-action-btn danger" onclick="deleteSelectedMessages()" title="Delete">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="3,6 5,6 21,6"/>
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                        <line x1="10" y1="11" x2="10" y2="17"/>
+                        <line x1="14" y1="11" x2="14" y2="17"/>
+                    </svg>
+                </button>
+                <button class="selection-action-btn" onclick="exitSelectionMode()" title="Cancel">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        
+        <div class="message-area" id="messageArea">
+            <div class="loading-message" style="text-align: center; padding: 40px; color: #64748B;" data-translate="chat.loadingMessages">Loading messages...</div>
+            
+            
+            <div class="message received typing-indicator" id="typingIndicator" style="display: none;">
+                <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='35' height='35' viewBox='0 0 35 35'%3E%3Ccircle cx='17.5' cy='17.5' r='17.5' fill='%233B82F6'/%3E%3Ctext x='17.5' y='23' font-size='14' fill='white' text-anchor='middle' font-family='Arial'%3EJD%3C/text%3E%3C/svg%3E" alt="Avatar" class="message-avatar">
+                <div class="message-content">
+                    <div class="message-bubble received-bubble typing-bubble">
+                        <span class="typing-dot"></span>
+                        <span class="typing-dot"></span>
+                        <span class="typing-dot"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        
+        <div class="smart-replies">
+            <button class="smart-reply-btn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="reply-icon">
+                    <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/>
+                </svg>
+                <span data-translate="chat.soundsGood">Sounds good!</span>
+            </button>
+            <button class="smart-reply-btn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="reply-icon">
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="M8 14s1.5 2 4 2 4-2 4-2"/>
+                    <line x1="9" y1="9" x2="9.01" y2="9"/>
+                    <line x1="15" y1="9" x2="15.01" y2="9"/>
+                </svg>
+                <span data-translate="chat.thanks">Thanks!</span>
+            </button>
+            <button class="smart-reply-btn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="reply-icon">
+                    <path d="M9 12l2 2 4-4"/>
+                    <path d="M21 12c0 4.97-4.03 9-9 9s-9-4.03-9-9 4.03-9 9-9c2.12 0 4.07.74 5.61 1.98"/>
+                </svg>
+                <span data-translate="chat.talkLater">Talk later</span>
+            </button>
+        </div>
+
+        
+        <div class="input-bar">
+            <button class="attach-btn" id="attachBtn" title="Attach">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66L9.64 16.2a2 2 0 0 1-2.83-2.83l8.49-8.49"/>
+                </svg>
+            </button>
+
+            
+            <div class="attach-menu" id="attachMenu">
+                <button class="attach-menu-item" data-action="gif">
+                    <span class="attach-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polygon points="23 7 16 12 23 17 23 7"/>
+                            <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+                        </svg>
+                    </span>
+                    <span class="attach-label" data-translate="chat.gif">GIF</span>
+                </button>
+                <button class="attach-menu-item" data-action="camera">
+                    <span class="attach-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                            <circle cx="12" cy="13" r="4"/>
+                        </svg>
+                    </span>
+                    <span class="attach-label" data-translate="chat.camera">Camera</span>
+                </button>
+                <button class="attach-menu-item" data-action="gallery">
+                    <span class="attach-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                            <circle cx="8.5" cy="8.5" r="1.5"/>
+                            <path d="M21 15l-5-5L5 21"/>
+                        </svg>
+                    </span>
+                    <span class="attach-label" data-translate="chat.gallery">Gallery</span>
+                </button>
+                <button class="attach-menu-item" data-action="document">
+                    <span class="attach-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                            <polyline points="14,2 14,8 20,8"/>
+                            <line x1="16" y1="13" x2="8" y2="13"/>
+                            <line x1="16" y1="17" x2="8" y2="17"/>
+                            <polyline points="10,9 9,9 8,9"/>
+                        </svg>
+                    </span>
+                    <span class="attach-label" data-translate="chat.document">Document</span>
+                </button>
+            </div>
+
+            
+            <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display: none;">
+            <input type="file" id="galleryInput" accept="image/*,video/*" multiple style="display: none;">
+            <input type="file" id="documentInput" accept=".pdf,.doc,.docx,.txt,.xls,.xlsx,.ppt,.pptx,.zip" style="display: none;">
+            
+            
+            <div class="gif-modal" id="gifModal">
+                <div class="gif-modal-content">
+                    <div class="gif-modal-header">
+                        <h3 data-translate="chat.chooseGif">Choose a GIF</h3>
+                        <button class="gif-close-btn" id="gifCloseBtn">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="18" y1="6" x2="6" y2="18"/>
+                                <line x1="6" y1="6" x2="18" y2="18"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <input type="text" class="gif-search" id="gifSearch" data-translate="chat.searchGifs" placeholder="Search GIFs...">
+                    <div class="gif-grid" id="gifGrid">
+                        
+                        <div class="gif-item" data-gif="thumbs-up">
+                            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/>
+                            </svg>
+                        </div>
+                        <div class="gif-item" data-gif="heart">
+                            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                            </svg>
+                        </div>
+                        <div class="gif-item" data-gif="laugh">
+                            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <path d="M8 14s1.5 2 4 2 4-2 4-2"/>
+                                <line x1="9" y1="9" x2="9.01" y2="9"/>
+                                <line x1="15" y1="9" x2="15.01" y2="9"/>
+                            </svg>
+                        </div>
+                        <div class="gif-item" data-gif="celebrate">
+                            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M17 18a5 5 0 0 0-10 0"/>
+                                <line x1="12" y1="2" x2="12" y2="9"/>
+                                <line x1="4.22" y1="10.22" x2="5.64" y2="11.64"/>
+                                <line x1="1" y1="18" x2="3" y2="18"/>
+                                <line x1="21" y1="18" x2="23" y2="18"/>
+                                <line x1="18.36" y1="11.64" x2="19.78" y2="10.22"/>
+                                <line x1="23" y1="22" x2="1" y2="22"/>
+                                <polyline points="8,6 12,2 16,6"/>
+                            </svg>
+                        </div>
+                        <div class="gif-item" data-gif="fire">
+                            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>
+                            </svg>
+                        </div>
+                        <div class="gif-item" data-gif="clap">
+                            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M11 13h2l3-3 2-2 3-3"/>
+                                <path d="M7 12L4 9l-1-1"/>
+                                <path d="M5 11l2 2"/>
+                                <path d="M17 12l2 2 1 1"/>
+                                <path d="M19 11l-2 2"/>
+                            </svg>
+                        </div>
+                        <div class="gif-item" data-gif="hundred">
+                            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="8" r="7"/>
+                                <polyline points="8.21,13.89 7,23 12,20 17,23 15.79,13.88"/>
+                            </svg>
+                        </div>
+                        <div class="gif-item" data-gif="sparkles">
+                            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/>
+                            </svg>
+                        </div>
+                        <div class="gif-item" data-gif="rocket">
+                            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/>
+                                <path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/>
+                                <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/>
+                                <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>
+                            </svg>
+                        </div>
+                        <div class="gif-item" data-gif="strong">
+                            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M6 2v6h.01L6 8.01 10 8l4-4-.01-.01A10 10 0 1 1 4.99 8H5l-.01-.01A10 10 0 1 1 15 4l-4 4H6.01L6 8V2z"/>
+                            </svg>
+                        </div>
+                        <div class="gif-item" data-gif="target">
+                            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <circle cx="12" cy="12" r="6"/>
+                                <circle cx="12" cy="12" r="2"/>
+                            </svg>
+                        </div>
+                        <div class="gif-item" data-gif="lightning">
+                            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polygon points="13,2 3,14 12,14 11,22 21,10 12,10 13,2"/>
+                            </svg>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            
+            <div class="emoji-picker" id="emojiPicker">
+                <div class="emoji-picker-header">
+                    <div class="emoji-categories">
+                        <button class="emoji-category active" data-category="smileys">😊</button>
+                        <button class="emoji-category" data-category="gestures">👋</button>
+                        <button class="emoji-category" data-category="hearts">❤️</button>
+                        <button class="emoji-category" data-category="animals">🐶</button>
+                        <button class="emoji-category" data-category="food">🍕</button>
+                        <button class="emoji-category" data-category="activities">⚽</button>
+                        <button class="emoji-category" data-category="travel">✈️</button>
+                        <button class="emoji-category" data-category="objects">💡</button>
+                        <button class="emoji-category" data-category="nature">🌿</button>
+                        <button class="emoji-category" data-category="symbols">🔥</button>
+                        <button class="emoji-category" data-category="flags">🏳️</button>
+                    </div>
+                </div>
+                <div class="emoji-grid" id="emojiGrid">
+                    
+                </div>
+            </div>
+            
+            <div class="input-wrapper">
+                <button class="emoji-btn" id="emojiBtn" title="Emoji">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="M8 14s1.5 2 4 2 4-2 4-2"/>
+                        <line x1="9" y1="9" x2="9.01" y2="9"/>
+                        <line x1="15" y1="9" x2="15.01" y2="9"/>
+                    </svg>
+                </button>
+                <textarea class="message-input" id="messageInput" data-translate="chat.typeMessage" placeholder="Type a message..." rows="1"></textarea>
+            </div>
+            
+            <button class="send-btn" id="sendBtn" style="background: linear-gradient(135deg, #64748B, #475569);">
+                <span class="send-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                        <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                        <line x1="12" y1="19" x2="12" y2="23"/>
+                        <line x1="8" y1="23" x2="16" y2="23"/>
+                    </svg>
+                </span>
+            </button>
+        </div>
+    </div>
+
+    
+    <div class="message-context-menu" id="messageContextMenu" style="display: none;">
+        <div class="context-menu-item" onclick="replyToMessage()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 17l-5-5 5-5"/>
+                <path d="M20 18v-2a4 4 0 0 0-4-4H4"/>
+            </svg>
+            <span data-translate="chat.reply">Reply</span>
+        </div>
+        <div class="context-menu-item" onclick="copyMessage()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+            <span data-translate="chat.copy">Copy</span>
+        </div>
+        <div class="context-menu-item" onclick="forwardMessage()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M15 17l5-5-5-5"/>
+                <path d="M4 18v-2a4 4 0 0 1 4-4h12"/>
+            </svg>
+            <span data-translate="chat.forward">Forward</span>
+        </div>
+        <div class="context-menu-item" onclick="starMessage()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/>
+            </svg>
+            <span data-translate="chat.star">Star</span>
+        </div>
+        <div class="context-menu-item" onclick="pinMessage()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 9h6l-1 7h-4l-1-7z"/>
+                <path d="M12 2v7"/>
+                <path d="M8 4l8 0"/>
+            </svg>
+            <span data-translate="chat.pin">Pin</span>
+        </div>
+        <div class="context-menu-item danger" onclick="deleteMessage()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="3,6 5,6 21,6"/>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                <line x1="10" y1="11" x2="10" y2="17"/>
+                <line x1="14" y1="11" x2="14" y2="17"/>
+            </svg>
+            <span data-translate="chat.deleteForMe">Delete for me</span>
+        </div>
+        <div class="context-menu-item" onclick="selectMessage()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="9,11 12,14 22,4"/>
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+            </svg>
+            <span data-translate="chat.select">Select</span>
+        </div>
+        <div class="context-menu-item" onclick="shareMessage()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
+                <polyline points="16,6 12,2 8,6"/>
+                <line x1="12" y1="2" x2="12" y2="15"/>
+            </svg>
+            <span data-translate="chat.share">Share</span>
+        </div>
+        <div class="context-menu-divider"></div>
+        <div class="context-menu-reactions">
+            <div class="quick-reactions">
+                <button class="quick-reaction" onclick="addQuickReaction('👍')">👍</button>
+                <button class="quick-reaction" onclick="addQuickReaction('❤️')">❤️</button>
+                <button class="quick-reaction" onclick="addQuickReaction('😂')">😂</button>
+                <button class="quick-reaction" onclick="addQuickReaction('😮')">😮</button>
+                <button class="quick-reaction" onclick="addQuickReaction('😢')">😢</button>
+                <button class="quick-reaction" onclick="addQuickReaction('🙏')">🙏</button>
+                <button class="quick-reaction-more" onclick="showMoreReactions()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="1"/>
+                        <circle cx="19" cy="12" r="1"/>
+                        <circle cx="5" cy="12" r="1"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    
+    <div class="image-viewer-modal" id="imageViewerModal" style="display: none;">
+        <div class="image-viewer-overlay" onclick="closeImageViewer()"></div>
+        <div class="image-viewer-content">
+            <button class="image-viewer-close" onclick="closeImageViewer()">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="18" y1="6" x2="6" y2="18"/>
+                <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+        </button>
+            <img id="imageViewerImg" src="" alt="Full size image">
+        </div>
+    </div>
+
+    
+    <div class="call-interface" id="callInterface" style="display: none;">
+        <div class="call-background"></div>
+        <div class="call-content">
+            <div class="call-avatar">
+                <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Ccircle cx='60' cy='60' r='60' fill='%233B82F6'/%3E%3Ctext x='60' y='80' font-size='48' fill='white' text-anchor='middle' font-family='Arial'%3EJD%3C/text%3E%3C/svg%3E" alt="Caller" id="callAvatar">
+            </div>
+            <h2 class="call-name" id="callName">John Doe</h2>
+            <p class="call-status" id="callStatus" data-translate="chat.calling">Calling...</p>
+            <div class="call-timer" id="callTimer" style="display: none;">00:00</div>
+            
+            <div class="call-controls">
+                <button class="call-control-btn" id="muteBtn" title="Mute">
+                    <span class="control-icon">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                            <line x1="12" y1="19" x2="12" y2="23"/>
+                            <line x1="8" y1="23" x2="16" y2="23"/>
+                        </svg>
+                    </span>
+                </button>
+                <button class="call-control-btn hangup-btn" id="hangupBtn" title="End Call">
+                    <span class="control-icon">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                        </svg>
+                    </span>
+                </button>
+                <button class="call-control-btn" id="speakerBtn" title="Speaker">
+                    <span class="control-icon">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                        </svg>
+                    </span>
+                </button>
+            </div>
+        </div>
+        
+        
+        <audio id="remoteAudio" autoplay playsinline></audio>
+    </div>
+    
+    
+    <div class="incoming-call-widget" id="incomingCallWidget" style="display: none;">
+        <div class="incoming-call-overlay"></div>
+        <div class="incoming-call-card">
+            <div class="incoming-call-pulse">
+                <div class="pulse-ring"></div>
+                <div class="pulse-ring"></div>
+                <div class="pulse-ring"></div>
+                <div class="incoming-call-avatar-large">
+                    <img src="" alt="Caller" id="incomingCallAvatarLarge">
+                </div>
+            </div>
+            
+            <h2 class="incoming-call-name-large" id="incomingCallNameLarge">Unknown</h2>
+            <p class="incoming-call-subtitle" data-translate="chat.incomingVoiceCall">Incoming voice call...</p>
+            
+            <div class="incoming-call-buttons">
+                <button class="incoming-call-btn decline-btn" id="declineCallBtn">
+                    <div class="btn-icon">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                        </svg>
+                    </div>
+                    <div class="btn-label" data-translate="chat.decline">Decline</div>
+                </button>
+                <button class="incoming-call-btn answer-btn" id="answerCallBtn">
+                    <div class="btn-icon">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                        </svg>
+                    </div>
+                    <div class="btn-label" data-translate="chat.answer">Answer</div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="JS/chat-supabase.js"></script>
+    <script src="JS/chat.js"></script>
+</body>
+
+</html>

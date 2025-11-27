@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Story - Nexus</title>
+    <link rel="stylesheet" href="CSS/story-editor.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-client.js"></script>
+    <script src="JS/translations.js"></script>
+</head>
+
+<body>
+    <div class="editor-container">
+        
+        <div class="editor-header">
+            <button class="header-btn" onclick="cancelStory()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+            </button>
+            <h2 class="editor-title" data-translate="storyEditor.createStory">Create Story</h2>
+            <button class="header-btn done-btn" onclick="postStory()">
+                <span data-translate="storyEditor.post">Post</span>
+            </button>
+        </div>
+
+        
+        <div class="canvas-container">
+            <canvas id="storyCanvas"></canvas>
+            <img id="storyImage" style="display: none;">
+
+            
+            <div id="textOverlay" class="text-overlay" style="display: none;" contenteditable="true"
+                data-translate="storyEditor.tapToType"></div>
+            Tap to type...
+        </div>
+    </div>
+
+    
+    <div class="tools-bar">
+        <button class="tool-btn" onclick="addText()" title="Add Text">
+            <span class="tool-icon">Aa</span>
+            <span class="tool-label" data-translate="storyEditor.text">Text</span>
+        </button>
+        <button class="tool-btn" onclick="openStickers()" title="Stickers">
+            <span class="tool-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M8 14s1.5 2 4 2 4-2 4-2" />
+                    <line x1="9" y1="9" x2="9.01" y2="9" />
+                    <line x1="15" y1="9" x2="15.01" y2="9" />
+                </svg>
+            </span>
+            <span class="tool-label" data-translate="storyEditor.stickers">Stickers</span>
+        </button>
+        <button class="tool-btn" onclick="openMusic()" title="Music">
+            <span class="tool-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M9 18V5l12-2v13" />
+                    <circle cx="6" cy="18" r="3" />
+                    <circle cx="18" cy="16" r="3" />
+                </svg>
+            </span>
+            <span class="tool-label" data-translate="storyEditor.music">Music</span>
+        </button>
+        <button class="tool-btn" onclick="openFilters()" title="Filters">
+            <span class="tool-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="22,3 2,3 10,12.46 10,19 14,21 14,12.46 22,3" />
+                </svg>
+            </span>
+            <span class="tool-label" data-translate="storyEditor.filters">Filters</span>
+        </button>
+        <button class="tool-btn" onclick="openDraw()" title="Draw">
+            <span class="tool-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 19l7-7 3 3-7 7-3-3z" />
+                    <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z" />
+                    <path d="M2 2l7.586 7.586" />
+                    <circle cx="11" cy="11" r="2" />
+                </svg>
+            </span>
+            <span class="tool-label" data-translate="storyEditor.draw">Draw</span>
+        </button>
+    </div>
+
+    
+    <div class="panel stickers-panel" id="stickersPanel">
+        <div class="panel-header">
+            <h3 data-translate="storyEditor.stickers">Stickers</h3>
+            <button class="panel-close" onclick="closePanel('stickersPanel')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+            </button>
+        </div>
+        <div class="stickers-grid">
+            <div class="sticker-item" onclick="addSticker('❤️')">❤️</div>
+            <div class="sticker-item" onclick="addSticker('😂')">😂</div>
+            <div class="sticker-item" onclick="addSticker('🔥')">🔥</div>
+            <div class="sticker-item" onclick="addSticker('✨')">✨</div>
+            <div class="sticker-item" onclick="addSticker('🎉')">🎉</div>
+            <div class="sticker-item" onclick="addSticker('💯')">💯</div>
+            <div class="sticker-item" onclick="addSticker('👍')">👍</div>
+            <div class="sticker-item" onclick="addSticker('🙌')">🙌</div>
+            <div class="sticker-item" onclick="addSticker('💪')">💪</div>
+            <div class="sticker-item" onclick="addSticker('🚀')">🚀</div>
+            <div class="sticker-item" onclick="addSticker('⭐')">⭐</div>
+            <div class="sticker-item" onclick="addSticker('🌟')">🌟</div>
+            <div class="sticker-item" onclick="addSticker('💖')">💖</div>
+            <div class="sticker-item" onclick="addSticker('🎵')">🎵</div>
+            <div class="sticker-item" onclick="addSticker('🎶')">🎶</div>
+            <div class="sticker-item" onclick="addSticker('☀️')">☀️</div>
+            <div class="sticker-item" onclick="addSticker('🌙')">🌙</div>
+            <div class="sticker-item" onclick="addSticker('⚡')">⚡</div>
+            <div class="sticker-item" onclick="addSticker('🌈')">🌈</div>
+            <div class="sticker-item" onclick="addSticker('🎯')">🎯</div>
+        </div>
+    </div>
+
+    
+    <div class="panel music-panel" id="musicPanel">
+        <div class="panel-header">
+            <h3 data-translate="storyEditor.addMusic">Add Music</h3>
+            <button class="panel-close" onclick="closePanel('musicPanel')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+            </button>
+        </div>
+        <div class="music-search">
+            <input type="text" data-translate="storyEditor.searchForSong" placeholder="Search for a song..."
+                id="musicSearch">
+        </div>
+        <div class="music-list">
+            <div class="music-item" onclick="selectMusic('Summer Vibes', 'Chill Beats')">
+                <div class="music-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 18V5l12-2v13" />
+                        <circle cx="6" cy="18" r="3" />
+                        <circle cx="18" cy="16" r="3" />
+                    </svg>
+                </div>
+                <div class="music-info">
+                    <div class="music-title">Summer Vibes</div>
+                    <div class="music-artist">Chill Beats</div>
+                </div>
+            </div>
+            <div class="music-item" onclick="selectMusic('Happy Day', 'Pop Hits')">
+                <div class="music-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 18V5l12-2v13" />
+                        <circle cx="6" cy="18" r="3" />
+                        <circle cx="18" cy="16" r="3" />
+                    </svg>
+                </div>
+                <div class="music-info">
+                    <div class="music-title">Happy Day</div>
+                    <div class="music-artist">Pop Hits</div>
+                </div>
+            </div>
+            <div class="music-item" onclick="selectMusic('Night Drive', 'Electronic')">
+                <div class="music-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 18V5l12-2v13" />
+                        <circle cx="6" cy="18" r="3" />
+                        <circle cx="18" cy="16" r="3" />
+                    </svg>
+                </div>
+                <div class="music-info">
+                    <div class="music-title">Night Drive</div>
+                    <div class="music-artist">Electronic</div>
+                </div>
+            </div>
+            <div class="music-item" onclick="selectMusic('Chill Vibes', 'Lo-Fi')">
+                <div class="music-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 18V5l12-2v13" />
+                        <circle cx="6" cy="18" r="3" />
+                        <circle cx="18" cy="16" r="3" />
+                    </svg>
+                </div>
+                <div class="music-info">
+                    <div class="music-title">Chill Vibes</div>
+                    <div class="music-artist">Lo-Fi</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
+    <div class="panel filters-panel" id="filtersPanel">
+        <div class="panel-header">
+            <h3 data-translate="storyEditor.filters">Filters</h3>
+            <button class="panel-close" onclick="closePanel('filtersPanel')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+            </button>
+        </div>
+        <div class="filters-grid">
+            <div class="filter-item" onclick="applyFilter('none')">
+                <div class="filter-preview" style="background: linear-gradient(135deg, #667eea, #764ba2);"></div>
+                <div class="filter-name" data-translate="storyEditor.filterNormal">Normal</div>
+            </div>
+            <div class="filter-item" onclick="applyFilter('grayscale')">
+                <div class="filter-preview"
+                    style="background: linear-gradient(135deg, #666, #999); filter: grayscale(100%);"></div>
+                <div class="filter-name" data-translate="storyEditor.filterBW">B&W</div>
+            </div>
+            <div class="filter-item" onclick="applyFilter('sepia')">
+                <div class="filter-preview"
+                    style="background: linear-gradient(135deg, #f4a460, #d2691e); filter: sepia(100%);"></div>
+                <div class="filter-name" data-translate="storyEditor.filterVintage">Vintage</div>
+            </div>
+            <div class="filter-item" onclick="applyFilter('brightness')">
+                <div class="filter-preview"
+                    style="background: linear-gradient(135deg, #ffd700, #ff8c00); filter: brightness(1.3);"></div>
+                <div class="filter-name" data-translate="storyEditor.filterBright">Bright</div>
+            </div>
+            <div class="filter-item" onclick="applyFilter('contrast')">
+                <div class="filter-preview"
+                    style="background: linear-gradient(135deg, #000, #fff); filter: contrast(1.5);"></div>
+                <div class="filter-name" data-translate="storyEditor.filterVivid">Vivid</div>
+            </div>
+            <div class="filter-item" onclick="applyFilter('saturate')">
+                <div class="filter-preview"
+                    style="background: linear-gradient(135deg, #ff0080, #7928ca); filter: saturate(2);"></div>
+                <div class="filter-name" data-translate="storyEditor.filterPop">Pop</div>
+            </div>
+        </div>
+    </div>
+
+    
+    <div class="panel draw-panel" id="drawPanel">
+        <div class="panel-header">
+            <h3 data-translate="storyEditor.draw">Draw</h3>
+            <button class="panel-close" onclick="closePanel('drawPanel')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+            </button>
+        </div>
+        <div class="draw-colors">
+            <div class="color-item" style="background: #fff;" onclick="setDrawColor('#fff')"></div>
+            <div class="color-item" style="background: #000;" onclick="setDrawColor('#000')"></div>
+            <div class="color-item" style="background: #ff0000;" onclick="setDrawColor('#ff0000')"></div>
+            <div class="color-item" style="background: #00ff00;" onclick="setDrawColor('#00ff00')"></div>
+            <div class="color-item" style="background: #0000ff;" onclick="setDrawColor('#0000ff')"></div>
+            <div class="color-item" style="background: #ffff00;" onclick="setDrawColor('#ffff00')"></div>
+            <div class="color-item" style="background: #ff00ff;" onclick="setDrawColor('#ff00ff')"></div>
+            <div class="color-item" style="background: #00ffff;" onclick="setDrawColor('#00ffff')"></div>
+        </div>
+        <div class="draw-controls">
+            <button class="draw-btn" onclick="clearDrawing()">
+                <span data-translate="storyEditor.clear">Clear</span>
+            </button>
+            <button class="draw-btn" onclick="toggleEraser()">
+                <span data-translate="storyEditor.eraser">Eraser</span>
+            </button>
+        </div>
+    </div>
+
+    
+    <div class="music-badge" id="musicBadge" style="display: none;">
+        <span class="music-badge-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 18V5l12-2v13" />
+                <circle cx="6" cy="18" r="3" />
+                <circle cx="18" cy="16" r="3" />
+            </svg>
+        </span>
+        <span class="music-badge-text" id="musicBadgeText"></span>
+        <button class="music-badge-remove" onclick="removeMusic()">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+        </button>
+    </div>
+    </div>
+
+    <script src="JS/story-editor.js"></script>
+</body>
+
+</html>

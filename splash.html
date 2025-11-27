@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus</title>
+    <link rel="stylesheet" href="CSS/splash.css">
+    <script src="JS/translations.js"></script>
+</head>
+
+<body>
+    <div class="splash-container">
+        <div class="gradient-bg"></div>
+
+        <div class="splash-content">
+            
+            <div class="logo-container">
+                <svg class="logo" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#EC4899;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#A855F7;stop-opacity:1" />
+                        </linearGradient>
+                    </defs>
+                    
+                    <path d="M 20 20 L 20 80 L 30 80 L 30 40 L 70 80 L 80 80 L 80 20 L 70 20 L 70 60 L 30 20 Z"
+                        fill="url(#logoGradient)" class="logo-path" />
+                </svg>
+            </div>
+
+            
+            <h1 class="app-name">Nexus</h1>
+            <p class="tagline" data-translate="splash.tagline">Connect. Chat. Share.</p>
+
+            
+            <div class="loading-container">
+                <div class="loading-dots">
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+                </div>
+            </div>
+        </div>
+
+        
+        <div class="splash-footer">
+            <p data-translate="splash.copyright">© 2025 Nexus. All rights reserved.</p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="JS/supabase-client.js"></script>
+    <script>
+        async function checkAuthAndRedirect() {
+            try {
+                while (!window.supabaseClient) {
+                    await new Promise(resolve => setTimeout(resolve, 50));
+                }
+
+                const { data: { session } } = await window.supabaseClient.auth.getSession();
+
+                setTimeout(() => {
+                    document.querySelector('.splash-container').classList.add('fade-out');
+                    setTimeout(() => {
+                        if (session) {
+                            window.location.href = 'dashboard.html';
+                        } else {
+                            window.location.href = 'auth.html';
+                        }
+                    }, 500);
+                }, 2500);
+
+            } catch (error) {
+                console.error('Auth check error:', error);
+                setTimeout(() => {
+                    document.querySelector('.splash-container').classList.add('fade-out');
+                    setTimeout(() => {
+                        window.location.href = 'auth.html';
+                    }, 500);
+                }, 2500);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof translatePage === 'function') {
+                translatePage();
+            }
+        });
+        
+        checkAuthAndRedirect();
+    </script>
+</body>
+
+</html>

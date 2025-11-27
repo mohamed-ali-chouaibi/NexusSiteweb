@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Friend Requests - Nexus</title>
+    <link rel="stylesheet" href="CSS/friend-requests.css">
+    <link rel="stylesheet" href="CSS/notifications.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="JS/supabase-client.js"></script>
+    <script src="JS/message-encryption.js"></script>
+    <script src="JS/notification-system.js"></script>
+</head>
+
+<body>
+    <div class="gradient-bg"></div>
+
+    <div class="requests-container">
+        
+        <div class="header">
+            <button class="back-btn" onclick="navigateWithAnimation('dashboard.html')">← Back</button>
+            <h1 class="page-title">Friend Requests 💌</h1>
+            <div class="request-count">3 pending</div>
+        </div>
+
+        
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('incoming')">📥 Incoming (<span id="incomingCount">0</span>)</button>
+            <button class="tab" onclick="switchTab('sent')">📤 Sent (<span id="sentCount">0</span>)</button>
+        </div>
+
+        
+        <div class="content-wrapper">
+            
+            <div class="tab-content active" id="incoming-content">
+                <div class="requests-list" id="incomingList">
+                    <div class="loading-message">Loading requests...</div>
+                </div>
+            </div>
+
+            
+            <div class="tab-content" id="sent-content">
+                <div class="requests-list" id="sentList">
+                    <div class="loading-message">Loading requests...</div>
+                </div>
+            </div>
+
+            
+            <div class="empty-state" id="emptyState" style="display: none;">
+                <div class="empty-illustration">🎉</div>
+                <h2 class="empty-title">All Caught Up!</h2>
+                <p class="empty-subtitle">You don't have any pending friend requests</p>
+                <div class="empty-actions">
+                    <button class="empty-btn" onclick="navigateWithAnimation('add-friends.html')">🔍 Find New
+                        Friends</button>
+                    <button class="empty-btn" onclick="navigateWithAnimation('dashboard.html')">🏠 Back to
+                        Dashboard</button>
+                </div>
+                <div class="social-prompts">
+                    <div class="prompt-card">
+                        <span class="prompt-icon">👋</span>
+                        <span class="prompt-text">Say hi to someone new today!</span>
+                    </div>
+                    <div class="prompt-card">
+                        <span class="prompt-icon">🌟</span>
+                        <span class="prompt-text">Join a group to meet people</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="JS/friend-requests.js"></script>
+</body>
+
+</html>
